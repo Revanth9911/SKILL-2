@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Retail Inventory | FSAD SKILL-2</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f0f2f5;
+            color: #222;
+        }
+        header {
+            background: linear-gradient(135deg, #1a237e, #283593);
+            color: white;
+            padding: 18px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+        header h1 { font-size: 1.5rem; letter-spacing: 0.5px; }
+        header small { opacity: 0.75; font-size: 0.8rem; }
+        .badge {
+            background: #ffca28;
+            color: #1a237e;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.8rem;
+        }
+        .container { max-width: 1200px; margin: 28px auto; padding: 0 20px; }
+
+        /* Info bar */
+        .info-bar {
+            background: #e3f2fd;
+            border-left: 4px solid #1565c0;
+            padding: 12px 18px;
+            border-radius: 6px;
+            margin-bottom: 24px;
+            font-size: 0.9rem;
+            color: #1565c0;
+        }
+        .info-bar a { color: #0d47a1; font-weight: 600; }
+
+        /* Form card */
+        .card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            padding: 24px;
+            margin-bottom: 28px;
+        }
+        .card h2 {
+            font-size: 1.1rem;
+            margin-bottom: 18px;
+            color: #1a237e;
+            border-bottom: 2px solid #e8eaf6;
+            padding-bottom: 10px;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 14px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 5px;
+        }
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1.5px solid #ddd;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            transition: border-color 0.2s;
+        }
+        .form-group input:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #3f51b5;
+        }
+        .form-group.wide { grid-column: 1 / -1; }
+        .btn-row { margin-top: 16px; display: flex; gap: 10px; }
+        .btn {
+            padding: 9px 22px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+        .btn-primary { background: #1a237e; color: white; }
+        .btn-primary:hover { background: #283593; }
+        .btn-warning { background: #ff8f00; color: white; }
+        .btn-warning:hover { background: #e65100; }
+        .btn-danger { background: #c62828; color: white; }
+        .btn-danger:hover { background: #b71c1c; }
+        .btn-secondary { background: #607d8b; color: white; }
+        .btn-secondary:hover { background: #455a64; }
+        .btn-sm { padding: 5px 13px; font-size: 0.8rem; }
+
+        /* Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+        thead { background: #1a237e; color: white; }
+        thead th { padding: 12px 14px; text-align: left; font-weight: 600; }
+        tbody tr { border-bottom: 1px solid #eee; transition: background 0.15s; }
+        tbody tr:hover { background: #f5f7ff; }
+        tbody td { padding: 11px 14px; }
+        .discontinued {
+            background: #fff3e0 !important;
+        }
+        .qty-zero { color: #c62828; font-weight: 700; }
+        .qty-ok { color: #2e7d32; font-weight: 600; }
+        .price { font-weight: 700; color: #1a237e; }
+        .actions { display: flex; gap: 8px; }
+        .id-badge {
+            background: #e8eaf6;
+            color: #3f51b5;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: 700;
+            font-family: monospace;
+        }
+
+        /* Strategy box */
+        .strategy-box {
+            background: #fff8e1;
+            border: 1px solid #ffe082;
+            border-radius: 8px;
+            padding: 16px 20px;
+            margin-bottom: 28px;
+        }
+        .strategy-box h3 { color: #e65100; margin-bottom: 10px; font-size: 0.95rem; }
+        .strategy-grid { display: flex; gap: 12px; flex-wrap: wrap; }
+        .strategy-item {
+            background: white;
+            border: 1.5px solid #ffe082;
+            border-radius: 6px;
+            padding: 10px 14px;
+            font-size: 0.82rem;
+            flex: 1; min-width: 160px;
+        }
+        .strategy-item strong { display: block; color: #1a237e; margin-bottom: 4px; }
+        .edit-mode { border: 2px solid #ff8f00; }
+        .empty-msg { text-align: center; color: #999; padding: 30px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div>
+        <h1>🏪 Retail Inventory System</h1>
+        <small>FSAD SKILL-2 &nbsp;|&nbsp; Hibernate CRUD &nbsp;|&nbsp; H2 In-Memory DB</small>
+    </div>
+    <span class="badge">Spring Boot + Hibernate</span>
+</header>
+
+<div class="container">
+
+    <!-- Info bar -->
+    <div class="info-bar">
+        ℹ️ <strong>No MySQL needed!</strong> &nbsp;Using <strong>H2 in-memory DB</strong> (Hibernate maps to it automatically).
+        &nbsp;|&nbsp; View DB at:
+        <a href="/h2-console" target="_blank">http://localhost:8080/h2-console</a>
+        &nbsp;(JDBC: <code>jdbc:h2:mem:retaildb</code>, user: <code>sa</code>, password: blank)
+        &nbsp;|&nbsp; REST API:
+        <a href="/api/products" target="_blank">/api/products</a>
+    </div>
+
+    <!-- ID Generation Strategy Info -->
+    <div class="strategy-box">
+        <h3>📌 Hibernate ID Generation Strategies (Workbook Note 7)</h3>
+        <div class="strategy-grid">
+            <div class="strategy-item">
+                <strong>AUTO (current OFF)</strong>
+                Hibernate picks the best strategy automatically. Works across all DBs.
+            </div>
+            <div class="strategy-item">
+                <strong>✅ IDENTITY (active)</strong>
+                DB auto-increments the PK. H2 uses BIGINT GENERATED BY DEFAULT. Simple &amp; fast.
+            </div>
+            <div class="strategy-item">
+                <strong>SEQUENCE (current OFF)</strong>
+                Uses a DB sequence object. Allows batch inserts. Change in Product.java.
+            </div>
+        </div>
+        <small style="color:#777;margin-top:8px;display:block">
+            Switch strategies in <code>Product.java</code> → <code>@GeneratedValue(strategy = GenerationType.IDENTITY/AUTO/SEQUENCE)</code>
+        </small>
+    </div>
+
+    <!-- Add / Edit Product Form -->
+    <div class="card" th:class="${editMode} ? 'card edit-mode' : 'card'">
+        <h2 th:text="${editMode} ? '✏️ Edit Product' : '➕ Add New Product'">Add New Product</h2>
+
+        <!-- Edit form -->
+        <form th:if="${editMode}" th:action="@{/inventory/update/{id}(id=${product.id})}" method="post">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Product ID (auto-generated)</label>
+                    <input type="text" th:value="${product.id}" disabled/>
+                </div>
+                <div class="form-group">
+                    <label>Name *</label>
+                    <input type="text" name="name" th:value="${product.name}" required/>
+                </div>
+                <div class="form-group">
+                    <label>Price (₹) *</label>
+                    <input type="number" name="price" step="0.01" th:value="${product.price}" required/>
+                </div>
+                <div class="form-group">
+                    <label>Quantity *</label>
+                    <input type="number" name="quantity" th:value="${product.quantity}" required/>
+                </div>
+                <div class="form-group wide">
+                    <label>Description</label>
+                    <input type="text" name="description" th:value="${product.description}"/>
+                </div>
+            </div>
+            <div class="btn-row">
+                <button type="submit" class="btn btn-warning">💾 Update Product</button>
+                <a href="/inventory" class="btn btn-secondary">✖ Cancel</a>
+            </div>
+        </form>
+
+        <!-- Add form -->
+        <form th:if="${!editMode}" th:action="@{/inventory/save}" method="post">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Name *</label>
+                    <input type="text" name="name" placeholder="e.g. Laptop Pro" required/>
+                </div>
+                <div class="form-group">
+                    <label>Price (₹) *</label>
+                    <input type="number" name="price" step="0.01" placeholder="e.g. 49999.00" required/>
+                </div>
+                <div class="form-group">
+                    <label>Quantity *</label>
+                    <input type="number" name="quantity" placeholder="e.g. 50" required/>
+                </div>
+                <div class="form-group wide">
+                    <label>Description</label>
+                    <input type="text" name="description" placeholder="e.g. High performance laptop..."/>
+                </div>
+            </div>
+            <div class="btn-row">
+                <button type="submit" class="btn btn-primary">✅ Add Product</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Products Table -->
+    <div class="card">
+        <h2>📦 All Products
+            <span style="font-size:0.8rem;font-weight:400;color:#888;margin-left:10px"
+                  th:text="'(' + ${products.size()} + ' records)'"></span>
+        </h2>
+
+        <div th:if="${products.isEmpty()}" class="empty-msg">
+            No products yet. Add one above!
+        </div>
+
+        <table th:if="${!products.isEmpty()}">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Description</th>
+                    <th>Price (₹)</th>
+                    <th>Quantity</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="p : ${products}"
+                    th:class="${p.quantity == 0} ? 'discontinued' : ''">
+                    <td><span class="id-badge" th:text="${p.id}">1</span></td>
+                    <td th:text="${p.name}">-</td>
+                    <td th:text="${p.description}">-</td>
+                    <td class="price" th:text="'₹' + ${p.price}">-</td>
+                    <td th:class="${p.quantity == 0} ? 'qty-zero' : 'qty-ok'"
+                        th:text="${p.quantity}">-</td>
+                    <td>
+                        <span th:if="${p.quantity == 0}"
+                              style="color:#c62828;font-weight:700;font-size:0.8rem">⛔ Discontinued</span>
+                        <span th:if="${p.quantity > 0}"
+                              style="color:#2e7d32;font-weight:600;font-size:0.8rem">✅ Active</span>
+                    </td>
+                    <td>
+                        <div class="actions">
+                            <a th:href="@{/inventory/edit/{id}(id=${p.id})}"
+                               class="btn btn-warning btn-sm">✏️ Edit</a>
+                            <a th:href="@{/inventory/delete/{id}(id=${p.id})}"
+                               class="btn btn-danger btn-sm"
+                               onclick="return confirm('Delete this product?')">🗑️ Delete</a>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- REST API Reference -->
+    <div class="card">
+        <h2>🔗 REST API Endpoints</h2>
+        <table>
+            <thead>
+                <tr><th>Method</th><th>URL</th><th>Operation</th></tr>
+            </thead>
+            <tbody>
+                <tr><td><span style="color:white;background:#2e7d32;padding:2px 8px;border-radius:4px;font-size:0.8rem">GET</span></td><td>/api/products</td><td>Read all products</td></tr>
+                <tr><td><span style="color:white;background:#2e7d32;padding:2px 8px;border-radius:4px;font-size:0.8rem">GET</span></td><td>/api/products/{id}</td><td>Read product by ID</td></tr>
+                <tr><td><span style="color:white;background:#1565c0;padding:2px 8px;border-radius:4px;font-size:0.8rem">POST</span></td><td>/api/products</td><td>Create new product</td></tr>
+                <tr><td><span style="color:white;background:#e65100;padding:2px 8px;border-radius:4px;font-size:0.8rem">PUT</span></td><td>/api/products/{id}</td><td>Update full product</td></tr>
+                <tr><td><span style="color:white;background:#ff8f00;padding:2px 8px;border-radius:4px;font-size:0.8rem">PATCH</span></td><td>/api/products/{id}/price</td><td>Update price only</td></tr>
+                <tr><td><span style="color:white;background:#ff8f00;padding:2px 8px;border-radius:4px;font-size:0.8rem">PATCH</span></td><td>/api/products/{id}/quantity</td><td>Update quantity only</td></tr>
+                <tr><td><span style="color:white;background:#c62828;padding:2px 8px;border-radius:4px;font-size:0.8rem">DELETE</span></td><td>/api/products/{id}</td><td>Delete product by ID</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+</div>
+</body>
+</html>
